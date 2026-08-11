@@ -1,0 +1,107 @@
+// =================================================================
+// Constants.h —— 全局常量定义（无业务逻辑，纯数据）
+// =================================================================
+// 使用 namespace 而非 class：所有值均为编译期常量，无需实例化
+// 修改数据库密码、学期周数等只需动这一个文件
+// =================================================================
+
+#pragma once
+#include <QString>
+
+namespace Constants {
+
+// =================================================================
+// 数据库连接参数
+// =================================================================
+constexpr auto DB_HOST     = "localhost";
+constexpr int DB_PORT      = 3306;
+constexpr auto DB_NAME     = "duty_scheduler";
+constexpr auto DB_USER     = "root";
+// ★ 复制本文件为 Constants.h 后，把密码改成你自己的 MySQL 密码
+//   （Constants.h 已被 .gitignore 忽略，不会提交到仓库）
+constexpr auto DB_PASSWORD = "your_password";
+constexpr int DB_POOL_MIN  = 2;  // 连接池预建连接数
+constexpr int DB_POOL_MAX  = 20; // 连接池最大连接数
+
+// =================================================================
+// 学期参数
+// =================================================================
+constexpr int TOTAL_WEEKS      = 17;  // 总教学周数
+constexpr int DAYS_PER_WEEK    = 7;   // 每周 7 天
+constexpr int MAX_PERIODS      = 12;  // 每天最多 12 节次
+constexpr int LOCK_TIMEOUT_SEC = 300; // 锁定超时（秒）
+
+// =================================================================
+// 网格配色方案（WeekGridView / CellDelegate 使用）
+// =================================================================
+constexpr auto COLOR_CELL_FREE     = "#FFFFFF"; // 空闲
+constexpr auto COLOR_CELL_ASSIGNED = "#C8E6C9"; // 已排班
+constexpr auto COLOR_CELL_CONFLICT = "#FFCDD2"; // 冲突
+constexpr auto COLOR_CELL_LOCKED   = "#ECEFF1"; // 已锁定
+constexpr auto COLOR_GRID_LINE     = "#BDBDBD"; // 网格线
+constexpr auto COLOR_HEADER_BG     = "#1976D2"; // 表头背景
+constexpr auto COLOR_HEADER_TEXT   = "#FFFFFF"; // 表头文字
+constexpr auto COLOR_WEEKEND_BG    = "#FAFAFA"; // 周末背景
+constexpr auto COLOR_HOVER         = "#BBDEFB"; // 鼠标悬停
+
+// 学生配色——按班级循环使用，区分不同班级
+constexpr const char* CLASS_COLORS[] = {
+    "#4CAF50", "#2196F3", "#FF9800", "#9C27B0", "#00BCD4", "#E91E63", "#3F51B5", "#009688",
+};
+
+// =================================================================
+// 用户角色
+// =================================================================
+constexpr auto ROLE_ADMIN  = "admin";
+constexpr auto ROLE_EDITOR = "editor";
+
+// =================================================================
+// 显示用字符串
+// =================================================================
+
+// 星期名（下标 0 占位，下标 1-7 对应周一~周日）
+constexpr const char* WEEKDAY_NAMES[] = {
+    "", "周一", "周二", "周三", "周四", "周五", "周六", "周日",
+};
+
+// 节次名称——在 WeekGridView 行标题中展示（"第1节 08:00-08:45"）
+constexpr const char* PERIOD_NAMES[] = {
+    "",
+    "第1节\n08:00-08:45",
+    "第2节\n08:50-09:35",
+    "第3节\n10:05-10:50",
+    "第4节\n10:55-11:40",
+    "第5节\n13:30-14:15",
+    "第6节\n14:20-15:05",
+    "第7节\n15:35-16:20",
+    "第8节\n16:25-17:10",
+    "第9节\n18:00-18:45",
+    "第10节\n18:50-19:35",
+    "第11节\n19:40-20:25",
+    "第12节\n20:30-21:15",
+};
+
+// 每节次的开始时间（从 00:00 起的分钟数）——用于时间计算
+constexpr int PERIOD_START_MINUTES[] = {
+    0,    // 占位
+    480,  // 08:00 = 8×60
+    530,  // 08:50
+    605,  // 10:05
+    655,  // 10:55
+    810,  // 13:30
+    860,  // 14:20
+    935,  // 15:35
+    985,  // 16:25
+    1080, // 18:00
+    1130, // 18:50
+    1180, // 19:40
+    1230, // 20:30
+};
+
+// 时间段标签——两节并一组（上午1-2节、上午3-4节...）
+constexpr const char* PERIOD_GROUPS[] = {
+    "",          "上午1-2节", "上午1-2节",  "上午3-4节",  "上午3-4节",   "下午5-6节",   "下午5-6节",
+    "下午7-8节", "下午7-8节", "晚上9-10节", "晚上9-10节", "晚上11-12节", "晚上11-12节",
+};
+
+} // namespace Constants
