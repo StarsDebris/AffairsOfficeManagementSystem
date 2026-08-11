@@ -36,19 +36,14 @@ config.ini
 # 本地专用文档（不入库：学习计划、开发规划、AI 参考等）
 docs/local/
 
-# 本地遗留/实验文件（不入库，确认无用后可删除）
-src/ui/dialogs/LoginDialog.cpp
-src/ui/dialogs/LoginDialog.h
-src/ui/widgets/StatusIndicator.cpp
-src/ui/widgets/StatusIndicator.h
-src/database/mysql.json
-src/database/mysql_driver_plugin.cpp
-
 # 临时文件
 *.tmp
 *.log
 *.csv.bak
 temp/
+
+# 生成的测试数据
+tools/test_schedule.csv
 
 # 操作系统
 .DS_Store
