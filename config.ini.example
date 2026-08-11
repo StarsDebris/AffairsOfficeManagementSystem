@@ -1,0 +1,11 @@
+; 学生办公管理系统 - 数据库连接配置
+; 用法：复制本文件为 config.ini（与 DutyScheduler.exe 同一目录），
+;       把下面各项改成你的 MySQL 参数后保存，重启程序即可。
+; 注意：config.ini 包含数据库密码，不要提交到 git。
+
+[database]
+host=localhost
+port=3306
+database=duty_scheduler
+user=root
+password=your_password

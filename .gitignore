@@ -1,0 +1,57 @@
+# 构建产物
+build/
+cmake-build-*/
+*.o
+*.obj
+*.exe
+*.dll
+*.so
+*.dylib
+*.7z
+*.zip
+moc_*.cpp
+qrc_*.cpp
+ui_*.h
+Makefile
+
+# 本机路径配置（不入库，各自创建）
+local_paths.cmake
+
+# 缓存
+.cache/
+DutyScheduler-发布版/
+
+# IDE
+.vscode/*
+!.vscode/settings.json
+!.vscode/launch.json
+.idea/
+*.pro.user
+
+# 数据库配置（安全）
+src/utils/Constants.h
+!src/utils/Constants.h.example
+config.ini
+
+# 本地专用文档（不入库：学习计划、开发规划、AI 参考等）
+docs/local/
+
+# 本地遗留/实验文件（不入库，确认无用后可删除）
+src/ui/dialogs/LoginDialog.cpp
+src/ui/dialogs/LoginDialog.h
+src/ui/widgets/StatusIndicator.cpp
+src/ui/widgets/StatusIndicator.h
+src/database/mysql.json
+src/database/mysql_driver_plugin.cpp
+
+# 临时文件
+*.tmp
+*.log
+*.csv.bak
+temp/
+
+# 操作系统
+.DS_Store
+Thumbs.db
+
+release/

@@ -1,0 +1,8 @@
+# =============================================
+# 本机 SDK 路径配置模板
+# 用法：复制本文件为 local_paths.cmake 并改成你自己的路径。
+# 注意：local_paths.cmake 已被 .gitignore 忽略，不会提交到仓库。
+# =============================================
+
+set(ENV{QT_DIR} "C:/path/to/Qt/6.10.3/mingw_64")
+set(ENV{MYSQL_DIR} "C:/path/to/mysql-server")

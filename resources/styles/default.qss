@@ -1,0 +1,170 @@
+/* =============================================
+   学生工作办公室管理系统 - 全局样式表
+   ============================================= */
+
+* {
+    font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+}
+
+/* 主窗口 */
+QMainWindow {
+    background-color: #F5F5F5;
+}
+
+/* 菜单栏 */
+QMenuBar {
+    background-color: #1976D2;
+    color: #FFFFFF;
+    padding: 2px;
+}
+
+QMenuBar::item:selected {
+    background-color: #1565C0;
+}
+
+QMenu {
+    background-color: #FFFFFF;
+    border: 1px solid #BDBDBD;
+    padding: 4px;
+}
+
+QMenu::item:selected {
+    background-color: #BBDEFB;
+}
+
+/* 工具栏 */
+QToolBar {
+    background-color: #FFFFFF;
+    border-bottom: 1px solid #E0E0E0;
+    spacing: 6px;
+    padding: 4px;
+}
+
+/* 状态栏 */
+QStatusBar {
+    background-color: #ECEFF1;
+    border-top: 1px solid #CFD8DC;
+}
+
+/* 按钮 */
+QPushButton {
+    background-color: #1976D2;
+    color: #FFFFFF;
+    border: none;
+    border-radius: 8px;
+    padding: 6px 16px;
+    font-size: 13px;
+}
+
+QPushButton:hover {
+    background-color: #1565C0;
+}
+
+QPushButton:pressed {
+    background-color: #0D47A1;
+}
+
+QPushButton:disabled {
+    background-color: #BDBDBD;
+}
+
+/* 表格 */
+QTableWidget {
+    gridline-color: #BDBDBD;
+    selection-background-color: #BBDEFB;
+    selection-color: #212121;
+    font-size: 12px;
+}
+
+QHeaderView::section {
+    background-color: #1976D2;
+    color: #FFFFFF;
+    padding: 6px;
+    border: 1px solid #1565C0;
+    font-weight: bold;
+}
+
+/* 列表 */
+QListWidget {
+    border: 1px solid #E0E0E0;
+    font-size: 13px;
+    background-color: #EEEEEE;
+    outline: none;
+}
+
+QListWidget::item {
+    background-color: #FFFFFF;
+    border: 1px solid #E0E0E0;
+    border-radius: 8px;
+    margin: 3px 6px;
+    padding: 8px 12px;
+}
+
+QListWidget::item:hover {
+    background-color: #F5F5F5;
+    border-color: #BDBDBD;
+}
+
+QListWidget::item:selected {
+    background-color: #BBDEFB;
+    color: #212121;
+    border-color: #1976D2;
+}
+
+/* 输入框 */
+QLineEdit, QComboBox, QSpinBox {
+    border: 1px solid #BDBDBD;
+    border-radius: 8px;
+    padding: 4px 8px;
+    font-size: 13px;
+}
+
+QLineEdit:focus, QComboBox:focus, QSpinBox:focus {
+    border-color: #1976D2;
+}
+
+/* 对话框 */
+QDialog {
+    background-color: #FFFFFF;
+    border-radius: 8px;
+}
+
+QTableView {
+    border-radius: 4px;
+}
+
+/* 面板 */
+QFrame#studentPanel {
+    background-color: #EEEEEE;
+    border: 1px solid #BDBDBD;
+    border-radius: 8px;
+}
+
+QFrame#detailPanel {
+    background-color: #EEEEEE;
+    border: 1px solid #BDBDBD;
+    border-radius: 8px;
+}
+
+QTextBrowser {
+    background-color: #EEEEEE;
+    border: none;
+    font-size: 13px;
+    padding: 4px;
+}
+
+/* 滚动条 */
+QScrollBar:vertical {
+    background: #F5F5F5;
+    width: 10px;
+}
+
+QScrollBar::handle:vertical {
+    background: #BDBDBD;
+    border-radius: 5px;
+    min-height: 20px;
+}
+
+QScrollBar::handle:vertical:hover {
+    background: #9E9E9E;
+}
