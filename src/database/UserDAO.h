@@ -10,4 +10,5 @@ public:
     static bool verifyPassword(int id, const QString& passwordHash);
     static bool updatePassword(int id, const QString& passwordHash);
     static QVector<User> all();
+    static User getById(int id);
 };

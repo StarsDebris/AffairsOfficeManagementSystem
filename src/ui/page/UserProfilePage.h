@@ -12,6 +12,7 @@ public:
 
 signals:
     void backRequested();
+    void logoutRequested();
 
 private slots:
     void onChangePassword();

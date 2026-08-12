@@ -9,6 +9,7 @@ class LoginPage : public QWidget {
     Q_OBJECT
 public:
     explicit LoginPage(QWidget* parent = nullptr);
+    void reset();
 
 signals:
     void loginSuccess(int userId, const QString& role);
@@ -20,5 +21,6 @@ private:
     QLineEdit* m_usernameEdit;
     QLineEdit* m_passwordEdit;
     QPushButton* m_loginBtn;
+    QPushButton* m_exitBtn;
     QLabel* m_errorLabel;
 };

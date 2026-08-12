@@ -98,3 +98,24 @@ QVector<User> UserDAO::all()
 
     return users;
 }
+
+User UserDAO::getById(int id)
+{
+    User user;
+    ConnectionGuard guard;
+    if (!guard.isValid())
+        return {};
+
+    QSqlQuery query(guard.db());
+    query.prepare("SELECT id,username,password,role FROM users WHERE id = ?");
+    query.addBindValue(id);
+    if (!query.exec() || !query.next())
+        return {};
+
+    user.id       = query.value(0).toInt();
+    user.username = query.value(1).toString();
+    user.password = query.value(2).toString();
+    user.role     = query.value(3).toString();
+
+    return user;
+}

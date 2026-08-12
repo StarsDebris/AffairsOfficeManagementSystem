@@ -34,6 +34,9 @@ UserProfilePage::UserProfilePage(int userId, QWidget* parent) : QWidget(parent),
         "background: #F5F5F5; border-radius: 4px;"
     );
     m_usernameLabel->setAlignment(Qt::AlignCenter);
+    // 添加用户名显示
+    const User user = UserDAO::getById(m_userId);
+    m_usernameLabel->setText(user.username.isEmpty() ? "未知用户" : user.username);
     layout->addWidget(m_usernameLabel);
 
     auto* sep = new QLabel("修改密码");
@@ -71,10 +74,18 @@ UserProfilePage::UserProfilePage(int userId, QWidget* parent) : QWidget(parent),
     btnRow->addWidget(saveBtn);
     layout->addLayout(btnRow);
 
+    auto* logoutBtn = new QPushButton("退出登录");
+    logoutBtn->setStyleSheet(
+        "QPushButton { background: #FBE9E7; color: #C62828; }"
+        "QPushButton:hover { background: #FFCCBC; }"
+    );
+    layout->addWidget(logoutBtn);
+
     root->addWidget(card);
 
     connect(saveBtn, &QPushButton::clicked, this, &UserProfilePage::onChangePassword);
     connect(backBtn, &QPushButton::clicked, this, &UserProfilePage::backRequested);
+    connect(logoutBtn, &QPushButton::clicked, this, &UserProfilePage::logoutRequested);
 }
 
 void UserProfilePage::onChangePassword()

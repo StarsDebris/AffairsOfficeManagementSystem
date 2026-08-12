@@ -2,6 +2,7 @@
 #include "database/UserDAO.h"
 #include "models/User.h"
 
+#include <QApplication>
 #include <QCryptographicHash>
 #include <QGraphicsDropShadowEffect>
 #include <QHBoxLayout>
@@ -91,6 +92,14 @@ LoginPage::LoginPage(QWidget* parent) : QWidget(parent)
         "QPushButton:hover { background: #1565C0; }"
     );
 
+    m_exitBtn = new QPushButton("退 出");
+    m_exitBtn->setFixedWidth(300);
+    m_exitBtn->setStyleSheet(
+        "QPushButton { background: #E0E0E0; color: #424242; border: none; border-radius: 8px; "
+        "padding: 10px; font-size: 15px; font-weight: bold; margin-top: 8px; }"
+        "QPushButton:hover { background: #BDBDBD; }"
+    );
+
     m_errorLabel = new QLabel;
     m_errorLabel->setStyleSheet("color: #E53935; font-size: 12px; margin-top: 8px;");
     m_errorLabel->setAlignment(Qt::AlignCenter);
@@ -99,6 +108,7 @@ LoginPage::LoginPage(QWidget* parent) : QWidget(parent)
     formLayout->addWidget(m_usernameEdit);
     formLayout->addWidget(m_passwordEdit);
     formLayout->addWidget(m_loginBtn);
+    formLayout->addWidget(m_exitBtn);
     formLayout->addWidget(m_errorLabel);
 
     rightLayout->addWidget(formContainer);
@@ -109,8 +119,15 @@ LoginPage::LoginPage(QWidget* parent) : QWidget(parent)
 
     // 连接
     connect(m_loginBtn, &QPushButton::clicked, this, &LoginPage::onLogin);
+    connect(m_exitBtn, &QPushButton::clicked, qApp, &QCoreApplication::quit);
     // 回车键触发登录
     connect(m_passwordEdit, &QLineEdit::returnPressed, this, &LoginPage::onLogin);
+}
+
+void LoginPage::reset()
+{
+    m_passwordEdit->clear();
+    m_errorLabel->clear();
 }
 
 void LoginPage::onLogin()

@@ -64,8 +64,8 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent)
     // =============================================================
     // 页面 0：登录页
     // =============================================================
-    auto* loginPage = new LoginPage;
-    m_stackedWidget->addWidget(loginPage);
+    m_loginPage = new LoginPage;
+    m_stackedWidget->addWidget(m_loginPage);
 
     // =============================================================
     // 页面 1：首页
@@ -123,9 +123,9 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent)
     QPushButton* btnSchedule = makeMenuBtn("排班管理", true);
     QPushButton* btnImport   = makeMenuBtn("数据导入", true);
     QPushButton* btnExport   = makeMenuBtn("报表导出", true);
-    QPushButton* btnUsers    = makeMenuBtn("用户管理", true);
+    m_btnUsers               = makeMenuBtn("用户管理", true);
 
-    btnUsers->setVisible(false);
+    m_btnUsers->setVisible(false);
 
     rightLay->addWidget(btnSchedule, 0, Qt::AlignCenter);
     rightLay->addSpacing(12);
@@ -133,7 +133,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent)
     rightLay->addSpacing(12);
     rightLay->addWidget(btnExport, 0, Qt::AlignCenter);
     rightLay->addSpacing(12);
-    rightLay->addWidget(btnUsers, 0, Qt::AlignCenter);
+    rightLay->addWidget(m_btnUsers, 0, Qt::AlignCenter);
 
     // 退出系统按钮
     rightLay->addSpacing(24);
@@ -172,9 +172,9 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent)
     // =============================================================
     // 页面 5：用户管理
     // =============================================================
-    auto* userMgmtPage = new UserManagementPage(m_currentRole);
-    m_stackedWidget->addWidget(userMgmtPage);
-    connect(userMgmtPage, &UserManagementPage::backRequested, this, &MainWindow::showHome);
+    m_userMgmtPage = new UserManagementPage(m_currentRole);
+    m_stackedWidget->addWidget(m_userMgmtPage);
+    connect(m_userMgmtPage, &UserManagementPage::backRequested, this, &MainWindow::showHome);
 
     // =============================================================
     // 工具栏
@@ -188,60 +188,59 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent)
     auto* spacer = new QWidget;
     spacer->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Preferred);
     toolbar->addWidget(spacer);
-    auto* avatarBtn = new QPushButton("用户");
-    avatarBtn->setFixedWidth(60);
-    avatarBtn->setCursor(Qt::PointingHandCursor);
-    avatarBtn->setEnabled(false);
-    avatarBtn->setStyleSheet(
+    m_avatarBtn = new QPushButton("用户");
+    m_avatarBtn->setFixedWidth(60);
+    m_avatarBtn->setCursor(Qt::PointingHandCursor);
+    m_avatarBtn->setEnabled(false);
+    m_avatarBtn->setStyleSheet(
         "QPushButton { font-size: 13px; color: #424242; border-radius: 18px; "
         "background: #E0E0E0; border: none; }"
         "QPushButton:hover { background: #BDBDBD; }"
         "QPushButton:disabled { background: #F5F5F5; color: #BDBDBD; }"
     );
-    connect(avatarBtn, &QPushButton::clicked, this, [this]() {
+
+    connect(m_avatarBtn, &QPushButton::clicked, this, [this]() {
         auto* old = m_stackedWidget->widget(3);
         m_stackedWidget->removeWidget(old);
         delete old;
         auto* profile = new UserProfilePage(m_currentUserId);
         m_stackedWidget->insertWidget(3, profile);
         connect(profile, &UserProfilePage::backRequested, this, &MainWindow::showHome);
+        connect(profile, &UserProfilePage::logoutRequested, this, &MainWindow::onLogout);
         m_stackedWidget->setCurrentIndex(3);
     });
-    toolbar->addWidget(avatarBtn);
+    toolbar->addWidget(m_avatarBtn);
 
     // =============================================================
     // 状态栏——右下角设置入口
     // =============================================================
-    auto* settingsBtn = new QPushButton("⚙ 设置");
-    settingsBtn->setCursor(Qt::PointingHandCursor);
-    settingsBtn->setEnabled(false);
-    settingsBtn->setStyleSheet(
+    m_settingsBtn = new QPushButton("⚙ 设置");
+    m_settingsBtn->setCursor(Qt::PointingHandCursor);
+    m_settingsBtn->setEnabled(false);
+    m_settingsBtn->setStyleSheet(
         "QPushButton { font-size: 13px; color: #757575; border: none; "
         "background: transparent; padding: 4px 8px; }"
         "QPushButton:hover { background: #E0E0E0; }"
         "QPushButton:disabled { color: #BDBDBD; }"
     );
-    connect(settingsBtn, &QPushButton::clicked, this, [this]() {
+    connect(m_settingsBtn, &QPushButton::clicked, this, [this]() {
         m_stackedWidget->setCurrentIndex(4);
     });
-    statusBar()->addPermanentWidget(settingsBtn);
+    statusBar()->addPermanentWidget(m_settingsBtn);
 
     // =============================================================
     // 登录成功后启用按钮
     // =============================================================
-    connect(
-        loginPage, &LoginPage::loginSuccess, this,
-        [this, avatarBtn, settingsBtn, btnUsers, userMgmtPage](int userId, QString role) {
-            m_currentUserId = userId;
-            m_currentRole   = role;
-            m_schedulerView->setUserId(userId); // 排班区审计日志使用真实用户
-            avatarBtn->setEnabled(true);
-            settingsBtn->setEnabled(true);
-            btnUsers->setVisible(role == "admin");
-            userMgmtPage->setCurrentRole(role);
-            showHome();
-        }
-    );
+    connect(m_loginPage, &LoginPage::loginSuccess, this, [this](int userId, QString role) {
+        m_currentUserId = userId;
+        m_currentRole   = role;
+        m_schedulerView->setUserId(userId); // 排班区审计日志使用真实用户
+        m_avatarBtn->setEnabled(true);
+        m_settingsBtn->setEnabled(true);
+        m_btnUsers->setVisible(role == "admin");
+        m_userMgmtPage->setCurrentRole(role);
+        showHome();
+    });
 
     // =============================================================
     // 信号连接
@@ -299,7 +298,9 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent)
     // =============================================================
     // 用户管理界面
     // =============================================================
-    connect(btnUsers, &QPushButton::clicked, this, [this]() { m_stackedWidget->setCurrentIndex(5); });
+    connect(m_btnUsers, &QPushButton::clicked, this, [this]() {
+        m_stackedWidget->setCurrentIndex(5);
+    });
 
     // =============================================================
     // 启动显示登录页
@@ -328,4 +329,21 @@ void MainWindow::showScheduler()
 {
     m_stackedWidget->setCurrentIndex(2);
     m_backAction->setVisible(true);
+}
+
+void MainWindow::onLogout()
+{
+    if (QMessageBox::question(this, "退出登录", "确定要退出登录吗？") != QMessageBox::Yes)
+        return;
+
+    m_currentUserId = 0;
+    m_currentRole.clear();
+    m_schedulerView->setUserId(0);
+    m_backAction->setVisible(false);
+    m_avatarBtn->setEnabled(false);
+    m_settingsBtn->setEnabled(false);
+    m_btnUsers->setVisible(false);
+    m_userMgmtPage->setCurrentRole(QString());
+    m_loginPage->reset();
+    m_stackedWidget->setCurrentIndex(0);
 }
