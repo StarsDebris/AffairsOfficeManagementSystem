@@ -11,7 +11,8 @@ class QPushButton;
 class UserManagementPage : public QWidget {
     Q_OBJECT
 public:
-    explicit UserManagementPage(QWidget* parent = nullptr);
+    explicit UserManagementPage(const QString& currentRole, QWidget* parent = nullptr);
+    void setCurrentRole(const QString& role);
 
 signals:
     void backRequested();
@@ -28,4 +29,5 @@ private:
     QPushButton* m_editBtn;
     QLabel* m_statusLabel;
     QVector<User> m_users;
+    QString m_currentRole;
 };

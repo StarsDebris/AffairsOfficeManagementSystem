@@ -125,6 +125,8 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent)
     QPushButton* btnExport   = makeMenuBtn("报表导出", true);
     QPushButton* btnUsers    = makeMenuBtn("用户管理", true);
 
+    btnUsers->setVisible(false);
+
     rightLay->addWidget(btnSchedule, 0, Qt::AlignCenter);
     rightLay->addSpacing(12);
     rightLay->addWidget(btnImport, 0, Qt::AlignCenter);
@@ -170,7 +172,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent)
     // =============================================================
     // 页面 5：用户管理
     // =============================================================
-    auto* userMgmtPage = new UserManagementPage;
+    auto* userMgmtPage = new UserManagementPage(m_currentRole);
     m_stackedWidget->addWidget(userMgmtPage);
     connect(userMgmtPage, &UserManagementPage::backRequested, this, &MainWindow::showHome);
 
@@ -227,13 +229,19 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent)
     // =============================================================
     // 登录成功后启用按钮
     // =============================================================
-    connect(loginPage, &LoginPage::loginSuccess, this, [this, avatarBtn, settingsBtn](int userId) {
-        m_currentUserId = userId;
-        m_schedulerView->setUserId(userId); // 排班区审计日志使用真实用户
-        avatarBtn->setEnabled(true);
-        settingsBtn->setEnabled(true);
-        showHome();
-    });
+    connect(
+        loginPage, &LoginPage::loginSuccess, this,
+        [this, avatarBtn, settingsBtn, btnUsers, userMgmtPage](int userId, QString role) {
+            m_currentUserId = userId;
+            m_currentRole   = role;
+            m_schedulerView->setUserId(userId); // 排班区审计日志使用真实用户
+            avatarBtn->setEnabled(true);
+            settingsBtn->setEnabled(true);
+            btnUsers->setVisible(role == "admin");
+            userMgmtPage->setCurrentRole(role);
+            showHome();
+        }
+    );
 
     // =============================================================
     // 信号连接

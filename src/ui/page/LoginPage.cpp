@@ -21,7 +21,8 @@ LoginPage::LoginPage(QWidget* parent) : QWidget(parent)
     leftWidget->setObjectName("loginLeft");
     leftWidget->setStyleSheet(
         "#loginLeft { background: #1976D2; }"
-        "QLabel { color: white; }");
+        "QLabel { color: white; }"
+    );
     auto* leftLayout = new QVBoxLayout(leftWidget);
     leftLayout->setAlignment(Qt::AlignCenter);
 
@@ -29,7 +30,7 @@ LoginPage::LoginPage(QWidget* parent) : QWidget(parent)
     brandTitle->setStyleSheet("font-size: 28px; font-weight: bold;");
     brandTitle->setAlignment(Qt::AlignCenter);
 
-    auto* brandSub  = new QLabel("高效 · 便捷 · 可靠");
+    auto* brandSub = new QLabel("高效 · 便捷 · 可靠");
     brandSub->setStyleSheet("font-size: 14px; opacity: 0.8; margin-top: 12px;");
     brandSub->setAlignment(Qt::AlignCenter);
 
@@ -44,8 +45,7 @@ LoginPage::LoginPage(QWidget* parent) : QWidget(parent)
 
     auto* formContainer = new QWidget;
     formContainer->setFixedWidth(420);
-    formContainer->setStyleSheet(
-        "background: white; border-radius: 12px; padding: 36px 32px;");
+    formContainer->setStyleSheet("background: white; border-radius: 12px; padding: 36px 32px;");
     // 卡片阴影
     auto* shadow = new QGraphicsDropShadowEffect;
     shadow->setBlurRadius(24);
@@ -58,8 +58,10 @@ LoginPage::LoginPage(QWidget* parent) : QWidget(parent)
 
     auto* formTitle = new QLabel("账号登录");
     formTitle->setFixedWidth(300);
-    formTitle->setStyleSheet("font-size: 22px; font-weight: bold; color: #212121; "
-                             "margin-bottom: 24px;");
+    formTitle->setStyleSheet(
+        "font-size: 22px; font-weight: bold; color: #212121; "
+        "margin-bottom: 24px;"
+    );
     formTitle->setAlignment(Qt::AlignCenter);
 
     m_usernameEdit = new QLineEdit;
@@ -68,7 +70,8 @@ LoginPage::LoginPage(QWidget* parent) : QWidget(parent)
     m_usernameEdit->setStyleSheet(
         "QLineEdit { border: 1px solid #D0D0D0; border-radius: 8px; padding: 10px 14px; "
         "font-size: 14px; background: #F8F9FA; margin-bottom: 12px; }"
-        "QLineEdit:focus { border-color: #1976D2; }");
+        "QLineEdit:focus { border-color: #1976D2; }"
+    );
 
     m_passwordEdit = new QLineEdit;
     m_passwordEdit->setFixedWidth(300);
@@ -77,14 +80,16 @@ LoginPage::LoginPage(QWidget* parent) : QWidget(parent)
     m_passwordEdit->setStyleSheet(
         "QLineEdit { border: 1px solid #D0D0D0; border-radius: 8px; padding: 10px 14px; "
         "font-size: 14px; background: #F8F9FA; margin-bottom: 8px; }"
-        "QLineEdit:focus { border-color: #1976D2; }");
+        "QLineEdit:focus { border-color: #1976D2; }"
+    );
 
     m_loginBtn = new QPushButton("登 录");
     m_loginBtn->setFixedWidth(300);
     m_loginBtn->setStyleSheet(
         "QPushButton { background: #1976D2; color: white; border: none; border-radius: 8px; "
         "padding: 10px; font-size: 15px; font-weight: bold; margin-top: 8px; }"
-        "QPushButton:hover { background: #1565C0; }");
+        "QPushButton:hover { background: #1565C0; }"
+    );
 
     m_errorLabel = new QLabel;
     m_errorLabel->setStyleSheet("color: #E53935; font-size: 12px; margin-top: 8px;");
@@ -110,12 +115,12 @@ LoginPage::LoginPage(QWidget* parent) : QWidget(parent)
 
 void LoginPage::onLogin()
 {
-    QByteArray hash = QCryptographicHash::hash(
-        m_passwordEdit->text().toUtf8(), QCryptographicHash::Sha256).toHex();
+    QByteArray hash =
+        QCryptographicHash::hash(m_passwordEdit->text().toUtf8(), QCryptographicHash::Sha256).toHex();
 
     User user = UserDAO::getByCredentials(m_usernameEdit->text(), hash);
     if (user.isValid()) {
-        emit loginSuccess(user.id);
+        emit loginSuccess(user.id, user.role);
     } else {
         m_errorLabel->setText("用户名或密码错误");
     }

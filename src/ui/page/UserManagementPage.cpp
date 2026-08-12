@@ -10,7 +10,8 @@
 #include <QPushButton>
 #include <QVBoxLayout>
 
-UserManagementPage::UserManagementPage(QWidget* parent) : QWidget(parent)
+UserManagementPage::UserManagementPage(const QString& currentRole, QWidget* parent)
+    : QWidget(parent)
 {
     auto* root = new QVBoxLayout(this);
     root->setAlignment(Qt::AlignCenter);
@@ -49,7 +50,6 @@ UserManagementPage::UserManagementPage(QWidget* parent) : QWidget(parent)
     btnRow->addWidget(m_editBtn);
     btnRow->addWidget(m_addBtn);
     layout->addLayout(btnRow);
-
     root->addWidget(card);
 
     connect(m_addBtn, &QPushButton::clicked, this, &UserManagementPage::onAddUser);
@@ -57,6 +57,17 @@ UserManagementPage::UserManagementPage(QWidget* parent) : QWidget(parent)
     connect(backBtn, &QPushButton::clicked, this, &UserManagementPage::backRequested);
 
     reload();
+    setCurrentRole(currentRole);
+}
+
+void UserManagementPage::setCurrentRole(const QString& role)
+{
+    m_currentRole        = role;
+    const bool isAdmin   = (m_currentRole == "admin");
+    m_addBtn->setEnabled(isAdmin);
+    m_editBtn->setEnabled(isAdmin);
+    m_statusLabel->setStyleSheet(QString());
+    m_statusLabel->setText(isAdmin ? QString() : "仅管理员可用");
 }
 
 void UserManagementPage::onAddUser()

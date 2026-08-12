@@ -21,8 +21,9 @@ private slots:
     void showScheduler();
 
 private:
+    QString m_currentRole;
     QStackedWidget* m_stackedWidget = nullptr;
-    SchedulerView*  m_schedulerView = nullptr;
-    QAction*        m_backAction    = nullptr;
-    int             m_currentUserId = 0;
+    SchedulerView* m_schedulerView  = nullptr;
+    QAction* m_backAction           = nullptr;
+    int m_currentUserId             = 0;
 };

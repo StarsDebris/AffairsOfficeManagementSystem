@@ -11,7 +11,7 @@ public:
     explicit LoginPage(QWidget* parent = nullptr);
 
 signals:
-    void loginSuccess(int userId);
+    void loginSuccess(int userId, const QString& role);
 
 private slots:
     void onLogin();
