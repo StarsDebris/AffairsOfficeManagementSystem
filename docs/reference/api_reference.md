@@ -66,11 +66,17 @@
 | 方法 | 返回 | 说明 |
 |------|------|------|
 | `getByCredentials(username, passwordHash)` | `User` | 用户名+哈希验证 |
+| `insert(username, passwordHash, role)` | int | 新增用户，返回 id（-1=失败/重名） |
+| `verifyPassword(id, passwordHash)` | bool | 校验用户密码 |
+| `updatePassword(id, passwordHash)` | bool | 修改密码 |
+| `all()` | `QVector<User>` | 全部用户 |
 
 ### AuditDAO
 | 方法 | 返回 | 说明 |
 |------|------|------|
 | `log(userId, action, table, id, oldVal, newVal)` | bool | 插入审计记录 |
+| `count()` | int | 日志总数 |
+| `cleanupBefore(cutoff)` | int | 删除早于 cutoff 的日志，返回条数 |
 | `getRecent(limit)` | `QList<QPair<QDateTime,QString>>` | 最近 N 条日志 |
 
 ## 导入导出
@@ -122,7 +128,19 @@
 | `static trim(str)` | 去首尾空格 |
 | `static removeBom(str)` | 去 UTF-8 BOM |
 | `static unescapeCsv(field)` | 去引号 + `""` → `"` |
+| `static splitCsvLine(line)` | 解析一行 CSV：引号包裹/字段内逗号/双引号转义 |
 | `static isBlank(str)` | 是否空/纯空白 |
+
+### DbConfig
+| 方法 | 说明 |
+|------|------|
+| `static iniPath()` | config.ini 路径（exe 同目录） |
+| `static host()/port()/database()/user()/password()` | 读配置，缺省回退 Constants |
+
+### PasswordUtils
+| 方法 | 说明 |
+|------|------|
+| `static hash(plain)` | SHA256 十六进制小写（与库中存储一致） |
 
 ### FileUtils
 | 方法 | 说明 |
@@ -144,3 +162,18 @@
 | 学期 | `TOTAL_WEEKS=17`, `DAYS_PER_WEEK=7`, `MAX_PERIODS=12` |
 | 颜色 | `COLOR_CELL_FREE`, `COLOR_CELL_ASSIGNED`, `COLOR_CELL_LOCKED` 等 |
 | 名称 | `WEEKDAY_NAMES[8]`, `PERIOD_NAMES[13]`, `PERIOD_GROUPS[13]`, `PERIOD_START_MINUTES[13]` |
+
+## 测试（QTest）
+
+| 测试类 | 用例 | 验证点 |
+|--------|------|--------|
+| `TestConnectionPool` | testGetConnection | 连接有效 + 可查询 |
+| | testConnectionReuse | RAII 归还后可复用 |
+| | testConcurrentBorrow | 8 线程并发借还全部成功 |
+| `TestDao` | testStudentCrud | 学生增删改查 + 软删除 |
+| | testUserCrud | 用户插入/验密/改密/重名失败 |
+| | testAuditCount | 日志计数 +1 |
+| | testCourseInsert | 课程插入与查询 |
+| `TestOptimisticLock` | testReassignVersionConflict | 两线程同 version 并发，一成一败 |
+
+运行：`cd build && ctest`（需先初始化数据库）

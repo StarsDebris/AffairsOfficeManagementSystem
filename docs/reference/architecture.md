@@ -41,7 +41,8 @@
 | 1 | HomePage | 双栏首页（左品牌 + 右功能入口） |
 | 2 | SchedulerView | 排班工作区（MVD 表格 + 面板） |
 | 3 | UserProfilePage | 用户信息 + 修改密码（动态创建） |
-| 4 | SettingsPage | 系统设置（默认导出路径） |
+| 4 | SettingsPage | 系统设置（默认导出路径 + 审计日志清理） |
+| 5 | UserManagementPage | 用户管理（添加 / 编辑用户） |
 
 ## 核心流程
 
@@ -77,18 +78,19 @@
 | `CourseDAO` | 课程 CRUD + findFreeStudents 空闲查询，INSERT IGNORE |
 | `DutySlotDAO` | 值班时段 CRUD + 锁定/解锁 |
 | `AssignmentDAO` | 值班分配 + ON DUPLICATE KEY UPDATE + 乐观锁 |
-| `AuditDAO` | 操作审计日志（TEXT 类型 old/new value） |
-| `UserDAO` | 用户查询（按用户名+密码哈希） |
+| `AuditDAO` | 操作审计日志 + 计数 + 按时间清理 |
+| `UserDAO` | 登录验证 / 新增用户 / 改密码 / 列出全部用户 |
 | `qsql_mysql_driver` | Qt MySQL 驱动源码（嵌入项目，registerSqlDriver） |
 
 ### UI 层 (`src/ui/`)
 | 文件 | 功能 |
 |------|------|
-| `MainWindow` | QStackedWidget 5 页导航 + 工具栏 + 信号连接 |
+| `MainWindow` | QStackedWidget 6 页导航 + 工具栏 + 信号连接 |
 | `LoginPage` | 双栏登录页（QGraphicsDropShadowEffect 卡片阴影） |
 | `SchedulerView` | 排班工作区：MVD + StudentPanel + DetailPanel + 右键菜单 |
 | `UserProfilePage` | 修改密码（SHA256 验证 + UPDATE） |
-| `SettingsPage` | 默认导出路径（QSettings 持久化） |
+| `SettingsPage` | 默认导出路径 + 审计日志清理（保留天数） |
+| `UserManagementPage` | 用户列表 + 添加/编辑用户 |
 | `widgets/DutyScheduleModel` | MVD 数据模型，m_cells[12][7] |
 | `widgets/WeekNavigator` | 周切换控件，QSpinBox 1-17 |
 | `panels/StudentPanel` | 空闲学生列表 + 添加学生按钮（QFrame 基类） |
@@ -97,6 +99,7 @@
 | `dialogs/StudentEditDialog` | 学生新增/编辑表单 |
 | `dialogs/ImportDialog` | CSV 导入：路径选择 + 进度条 + 日志 |
 | `dialogs/ExportDialog` | 导出：周数 + 格式 + 目录选择 |
+| `dialogs/UserEditDialog` | 用户添加/编辑表单（支持两种模式） |
 
 ### 导出层 (`src/export/`)
 | 文件 | 功能 |
@@ -115,9 +118,18 @@
 | 文件 | 功能 |
 |------|------|
 | `Constants.h` | DB 参数、颜色、节次名称/时间、配色 |
+| `DbConfig` | 从 config.ini 读数据库连接参数（缺省回退） |
+| `PasswordUtils` | SHA256 哈希统一入口 |
 | `DateUtils` | parseWeekPattern / hasWeek / formatWeekPattern |
-| `StringUtils` | trim / removeBom / unescapeCsv / isBlank |
+| `StringUtils` | trim / removeBom / splitCsvLine（引号解析）/ isBlank |
 | `FileUtils` | exists / readAll |
+
+### 测试层 (`tests/`)
+| 文件 | 覆盖 |
+|------|------|
+| `test_connection_pool` | 连接获取/复用/8 线程并发借还 |
+| `test_dao` | 学生/用户 CRUD、审计计数、课程插入 |
+| `test_optimistic_lock` | 两线程同 version 并发更新，断言一成一败 |
 
 ## 数据库表 (6 张)
 | 表 | 行数 | 关键字段 |
@@ -126,5 +138,5 @@
 | students | 4+ | student_no(UNIQUE), name, class_name |
 | courses | 按导入 | student_id(FK), UNIQUE(student_id,day,start,end,week_start,week_end) |
 | duty_slots | 714 | UNIQUE(week_num,day,start_period,end_period) |
-| duty_assignments | 按操作 | duty_slot_id(FK), student_id(FK), version(乐观锁) |
+| duty_assignments | 按操作 | duty_slot_id(FK) UNIQUE, student_id(FK), version(乐观锁) |
 | audit_log | 按操作 | user_id, action, table_name, record_id, old_value(TEXT), new_value(TEXT) |

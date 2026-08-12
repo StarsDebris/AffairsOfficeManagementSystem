@@ -13,9 +13,10 @@
 | 层级 | 技术 |
 |------|------|
 | 语言 | C++17 |
-| UI | Qt 6.10+（Widgets / Sql / PrintSupport / Svg） |
+| UI | Qt 6.10+（Widgets / Sql / PrintSupport / Svg / Test） |
 | 数据库 | MySQL 8.4 |
 | 构建 | CMake 3.16+ / Ninja |
+| 测试 | QTest（连接池 / DAO / 乐观锁） |
 
 ---
 
@@ -91,7 +92,8 @@ ninja
 3. **排班** — 首页"排班管理"→ 双击空格子 → 选学生 → 确定
 4. **改/删** — 右键已排班格子 → 重新分配 / 删除分配
 5. **导出** — 首页"报表导出"→ 选周数 + 格式（PDF/CSV）→ 导出
-6. **用户/设置** — 工具栏右上"用户"改密码，右下"设置"配导出路径
+6. **用户管理** — 首页"用户管理"→ 添加 / 编辑用户（账号由管理员创建）
+7. **用户/设置** — 工具栏右上"用户"改密码，右下"设置"配导出路径 + 清理审计日志
 
 ### CSV 格式（13 列）
 
@@ -113,18 +115,17 @@ src/
 ├── app/                  # 全局初始化（QSS 加载）
 ├── database/             # 连接池 + 6 个 DAO + MySQL 驱动
 ├── models/               # 5 个实体类
-├── import/               # CSV 导入 + 校验
+├── import/               # CSV 导入 + 校验（支持引号解析）
 ├── export/               # PDF + CSV 导出
 ├── ui/
-│   ├── MainWindow        # 5 页导航
-│   ├── LoginPage         # 双栏登录页
+│   ├── MainWindow        # 页面导航 + 信号中转
 │   ├── SchedulerView     # MVD 排班工作区
-│   ├── UserProfilePage   # 用户信息 + 改密码
-│   ├── SettingsPage      # 系统设置
+│   ├── page/             # LoginPage / SettingsPage / UserManagementPage / UserProfilePage
 │   ├── panels/           # StudentPanel + DetailPanel
 │   ├── widgets/          # DutyScheduleModel + WeekNavigator
-│   └── dialogs/          # 4 个对话框
-└── utils/                # Constants + DateUtils + StringUtils + FileUtils
+│   └── dialogs/          # 5 个对话框（含 UserEditDialog）
+└── utils/                # DbConfig + PasswordUtils + DateUtils + StringUtils + FileUtils
+tests/                    # QTest：连接池 / DAO / 乐观锁
 ```
 
 ---
