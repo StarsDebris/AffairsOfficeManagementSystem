@@ -4,6 +4,7 @@
 #include "database/CourseDAO.h"
 #include "database/StudentDAO.h"
 #include "models/Course.h"
+#include "utils/StringUtils.h"
 
 #include <QFile>
 #include <QTextStream>
@@ -37,7 +38,11 @@ int CsvImporter::import(const QString& csvFilePath)
         QString line = stream.readLine();
         if (line.trimmed().isEmpty())            // 跳过纯空白行
             continue;
-        allRows.append(line.split(","));          // CSV 按逗号切分（简单实现，不处理引号转义）
+        // 第一行通常是表头：去掉可能带有的 UTF-8 BOM（Excel 导出常见）
+        if (allRows.isEmpty())
+            line = StringUtils::removeBom(line);
+        // 真正的 CSV 解析：支持引号包裹字段、字段内逗号、双引号转义
+        allRows.append(StringUtils::splitCsvLine(line));
     }
     file.close();                                 // 读完尽早释放文件句柄
 

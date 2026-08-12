@@ -12,8 +12,6 @@ class UserEditDialog : public QDialog {
 public:
     explicit UserEditDialog(QWidget* parent = nullptr, User user = {});
 
-    User editedUser() const;
-
     QString username();
     QString password();
     QString role();

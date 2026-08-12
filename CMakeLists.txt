@@ -22,26 +22,57 @@ if(NOT DEFINED ENV{MYSQL_DIR})
 endif()
 
 set(CMAKE_PREFIX_PATH "$ENV{QT_DIR}")
-find_package(Qt6 REQUIRED COMPONENTS Core Gui Widgets Sql PrintSupport Svg)
+find_package(Qt6 REQUIRED COMPONENTS Core Gui Widgets Sql PrintSupport Svg Test)
 
 qt_standard_project_setup()
 
+# ── 核心层源码（数据库 + 工具），主程序与测试程序共用 ──
+set(CORE_SOURCES
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/database/ConnectionPool.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/database/StudentDAO.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/database/CourseDAO.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/database/DutySlotDAO.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/database/AssignmentDAO.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/database/AuditDAO.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/database/UserDAO.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/database/ConnectionGuard.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/database/qsql_mysql_driver.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/utils/DateUtils.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/utils/StringUtils.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/utils/FileUtils.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/utils/DbConfig.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/utils/PasswordUtils.cpp
+)
+
+set(CORE_HEADERS
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/database/ConnectionPool.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/database/StudentDAO.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/database/CourseDAO.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/database/DutySlotDAO.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/database/AssignmentDAO.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/database/AuditDAO.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/database/UserDAO.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/database/ConnectionGuard.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/database/qsql_mysql_p.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/models/Student.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/models/Course.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/models/DutySlot.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/models/Assignment.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/models/User.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/utils/Constants.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/utils/DateUtils.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/utils/StringUtils.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/utils/FileUtils.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/utils/DbConfig.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/utils/PasswordUtils.h
+)
+
 set(SOURCES
     src/main.cpp
+    ${CORE_SOURCES}
 
     # App
     src/app/Application.cpp
-
-    # Database
-    src/database/ConnectionPool.cpp
-    src/database/StudentDAO.cpp
-    src/database/CourseDAO.cpp
-    src/database/DutySlotDAO.cpp
-    src/database/AssignmentDAO.cpp
-    src/database/AuditDAO.cpp
-    src/database/UserDAO.cpp
-    src/database/ConnectionGuard.cpp
-    src/database/qsql_mysql_driver.cpp
     
     # Import
     src/import/CsvImporter.cpp
@@ -63,7 +94,6 @@ set(SOURCES
     src/ui/page/UserProfilePage.cpp
 
     # UI - Widgets
-    src/ui/widgets/WeekGridView.cpp
     src/ui/widgets/WeekNavigator.cpp
     src/ui/widgets/DutyScheduleModel.cpp
 
@@ -91,21 +121,8 @@ set(SOURCES
 )
 
 set(HEADERS
+    ${CORE_HEADERS}
     src/app/Application.h
-    src/database/ConnectionPool.h
-    src/database/StudentDAO.h
-    src/database/CourseDAO.h
-    src/database/ConnectionGuard.h
-    src/database/qsql_mysql_p.h
-    src/database/DutySlotDAO.h
-    src/database/AssignmentDAO.h
-    src/database/AuditDAO.h
-    src/database/UserDAO.h
-    src/models/Student.h
-    src/models/Course.h
-    src/models/DutySlot.h
-    src/models/Assignment.h
-    src/models/User.h
     src/import/CsvImporter.h
     src/import/CsvValidator.h
     src/export/PdfExporter.h
@@ -117,7 +134,6 @@ set(HEADERS
     src/ui/page/SettingsPage.h
     src/ui/page/UserManagementPage.h
     src/ui/page/UserProfilePage.h
-    src/ui/widgets/WeekGridView.h
     src/ui/widgets/WeekNavigator.h
     src/ui/widgets/DutyScheduleModel.h
     src/ui/panels/StudentPanel.h
@@ -126,13 +142,7 @@ set(HEADERS
     src/ui/dialogs/ExportDialog.h
     src/ui/dialogs/SlotDetailDialog.h
     src/ui/dialogs/StudentEditDialog.h
-    src/utils/Constants.h
-    src/utils/DateUtils.h
-    src/utils/StringUtils.h
-    src/utils/FileUtils.h
-    src/utils/DbConfig.h
     src/ui/dialogs/UserEditDialog.h
-    src/utils/PasswordUtils.h
 )
 
 qt_add_executable(${PROJECT_NAME}
@@ -210,3 +220,7 @@ endif ()
 install(TARGETS ${PROJECT_NAME} DESTINATION bin)
 install(DIRECTORY resources/templates/ DESTINATION share/DutyScheduler/templates)
 install(DIRECTORY sql/ DESTINATION share/DutyScheduler/sql)
+
+# ── 测试 ──
+enable_testing()
+add_subdirectory(tests)

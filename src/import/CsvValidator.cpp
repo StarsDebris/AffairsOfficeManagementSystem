@@ -102,7 +102,8 @@ bool CsvValidator::validateUnique(QList<QStringList> allRows)
     bool isError = false;
 
     for (int rowNum = 1; rowNum < allRows.size(); ++rowNum) {
-        QString key = allRows[rowNum].join(",");
+        // 用单元分隔符做 key，避免字段本身含逗号时误判重复
+        QString key = allRows[rowNum].join(QChar(0x1F));
         if (seen.contains(key)) {
             m_errors.append(QString("完全重复行：第%1行和第%2行")
                             .arg(seen[key]).arg(rowNum));

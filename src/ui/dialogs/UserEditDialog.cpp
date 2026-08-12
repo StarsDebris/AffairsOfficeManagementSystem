@@ -47,11 +47,6 @@ UserEditDialog::UserEditDialog(QWidget* parent, User user) : QDialog(parent)
     connect(m_cancel_btn, &QPushButton::clicked, this, &QDialog::reject);
 }
 
-User UserEditDialog::editedUser() const
-{
-    return m_user;
-}
-
 QString UserEditDialog::username()
 {
     return m_user.username;

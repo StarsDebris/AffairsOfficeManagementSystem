@@ -55,7 +55,7 @@ int AuditDAO::cleanupBefore(const QDateTime& cutoff)
     query.addBindValue(cutoff);
     if (!query.exec())
         return -1;
-    return query.numRowsAffected(); // 删除的行数s
+    return query.numRowsAffected(); // 删除的行数
 }
 
 QList<QPair<QDateTime, QString>> AuditDAO::getRecent(int limit)
