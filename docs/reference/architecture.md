@@ -32,6 +32,19 @@
 | **观察者** | Qt 信号槽机制通知 UI 刷新 |
 | **乐观锁** | duty_assignments.version 字段 |
 | **MVD** | QAbstractTableModel + QTableView 分离数据与视图 |
+| **单例** | ThemeManager::instance() 全局唯一主题管理器 |
+| **设计令牌** | template.qss 模板 + 令牌字典，运行时 replace 渲染后 setStyleSheet |
+
+## 主题与样式（设计令牌）
+
+QSS 没有变量，本项目用「模板 + 令牌字典 + 运行时渲染」实现统一样式与主题切换：
+
+1. `resources/styles/template.qss`：样式模板，值用 `@token@` 占位
+2. `ThemeManager`（`src/ui/theme/`）：持有 light/dark 令牌字典，`render()` 逐个
+   `replace("@token@", 值)`，`applyTheme()` 调 `qApp->setStyleSheet()` 全量生效
+3. C++ 只给控件打语义标签（`setObjectName` / `setProperty`），外观全部由 QSS 决定
+
+现状：阶段一完成浅色主题 + 模板渲染管线；深色/跟随系统与 `config.ini` 持久化在阶段四。
 
 ## 页面导航 (QStackedWidget)
 
@@ -85,6 +98,7 @@
 ### UI 层 (`src/ui/`)
 | 文件 | 功能 |
 |------|------|
+| `theme/ThemeManager` | 设计令牌字典 + QSS 模板渲染 + applyTheme() 全局换肤 |
 | `MainWindow` | QStackedWidget 6 页导航 + 工具栏 + 信号连接 |
 | `LoginPage` | 双栏登录页（QGraphicsDropShadowEffect 卡片阴影） |
 | `SchedulerView` | 排班工作区：MVD + StudentPanel + DetailPanel + 右键菜单 |

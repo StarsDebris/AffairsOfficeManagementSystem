@@ -19,6 +19,19 @@
 | `db()` | 返回 `QSqlDatabase&` |
 | `isValid()` | 连接是否有效 |
 
+## 主题与样式（ThemeManager）
+
+### ThemeManager（单例）
+| 方法 | 返回 | 说明 |
+|------|------|------|
+| `static instance()` | `ThemeManager&` | 单例入口（函数内 static，线程安全） |
+| `applyTheme(mode)` | void | 按模式选令牌字典 → 渲染模板 → `qApp->setStyleSheet()` 全局生效 |
+| `mode()` | `ThemeMode` | 当前主题模式（Light / Dark / System） |
+| `static color(token)` | `QString` | 按令牌取色（HTML 富文本 / PDF / 自绘用） |
+| `static restyle(widget)` | void | 动态属性修改后强制控件重算样式（unpolish → polish → update） |
+
+> 令牌三处契约：模板 `@token@` ↔ `lightTokens()` ↔ `darkTokens()`，键必须逐字符一致。
+
 ## 数据访问层
 
 ### StudentDAO

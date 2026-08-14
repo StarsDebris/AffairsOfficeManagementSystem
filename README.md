@@ -5,6 +5,8 @@
 基于 **C++17 / Qt 6.10 / MySQL 8.4** 的桌面端值班排班系统。
 导入课表（CSV）→ 17 周 × 7 天 × 6 时段排班 → 导出 PDF/CSV 整学期排班表。
 支持多用户同时操作（乐观锁防冲突 + 操作审计）。
+UI 样式采用**设计令牌体系**（`resources/styles/template.qss` + `ThemeManager`）：
+颜色/字号/间距集中为令牌，运行时渲染替换，改一个令牌全项目变色（当前浅色，深色/跟随系统规划中）。
 
 ---
 
@@ -112,12 +114,13 @@ ninja
 ```
 src/
 ├── main.cpp              # 入口（注册 MySQL 驱动）
-├── app/                  # 全局初始化（QSS 加载）
+├── app/                  # 全局初始化（应用主题）
 ├── database/             # 连接池 + 6 个 DAO + MySQL 驱动
 ├── models/               # 5 个实体类
 ├── import/               # CSV 导入 + 校验（支持引号解析）
 ├── export/               # PDF + CSV 导出
 ├── ui/
+│   ├── theme/            # ThemeManager：设计令牌 + QSS 模板渲染
 │   ├── MainWindow        # 页面导航 + 信号中转
 │   ├── SchedulerView     # MVD 排班工作区
 │   ├── page/             # LoginPage / SettingsPage / UserManagementPage / UserProfilePage
