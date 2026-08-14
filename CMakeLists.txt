@@ -108,13 +108,16 @@ set(SOURCES
     src/ui/dialogs/StudentEditDialog.cpp
     src/ui/dialogs/UserEditDialog.cpp
 
+    # UI - Theme
+    src/ui/theme/ThemeManager.cpp
+
     # Utils
     src/utils/DateUtils.cpp
     src/utils/StringUtils.cpp
     src/utils/FileUtils.cpp
     src/utils/DbConfig.cpp
     src/utils/PasswordUtils.cpp
-
+    
     # Resources
     resources/resources.qrc
     ${CMAKE_CURRENT_SOURCE_DIR}/resources/app_icon.rc
@@ -143,6 +146,7 @@ set(HEADERS
     src/ui/dialogs/SlotDetailDialog.h
     src/ui/dialogs/StudentEditDialog.h
     src/ui/dialogs/UserEditDialog.h
+    src/ui/theme/ThemeManager.h
 )
 
 qt_add_executable(${PROJECT_NAME}

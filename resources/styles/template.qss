@@ -1,0 +1,402 @@
+/* 
+=============================================
+主题模板 —— 占位符 @token@ 由 ThemeManager 运行时替换
+============================================= 
+*/
+
+
+/* QSS 语法和 CSS 类似：选择器 + 声明块；区别是没有真正的 class，用动态属性选择器代替（见下面 [type="..."]） */
+*{
+    font-family: "Microsoft YaHei" , "PingFang SC" , sans-serif; /* 是通配选择器：全项目统一字体 */
+}
+
+QMainWindow {
+    background-color: @background@;  /* 主窗口底色 = 页面背景，最深的一层 */
+}
+
+/* 顶部菜单栏：主色底 + 白字；::item:selected 是菜单项选中态 */
+QMenuBar {
+    background-color: @primary@;
+    color: @on-primary@;
+    padding: 2px;
+}
+
+QMenuBar::item:selected {
+    background-color:@primary-hover@;
+}
+
+/* 下拉菜单：surface 底色 + 细边框；选中项用 selection-bg 高亮 */
+QMenu {
+    background-color: @surface@;
+    border: 1px solid @border@;
+    padding: 4px;
+}
+
+QMenu::item:selected {
+    background-color: @selection-bg@;
+}
+
+/* 工具栏：spacing 是按钮之间的间距；底部 1px 边框作分隔线 */
+QToolBar {
+    background-color: @surface@;
+    border-bottom: 1px solid @border@;
+    spacing: 6px;
+    padding: 4px;
+}
+
+QStatusBar {
+    background-color: @background@;
+    border-top: 1px solid @border@;
+}
+
+/* 
+=======================
+  按钮：默认 = 主按钮
+=======================
+*/
+
+QPushButton {
+    background-color: @primary@;
+    color: @on-primary@;
+    border: none;
+    border-radiu: @radius-md@;
+    padding: 6px 16px;
+    font-size: @font-sm@;
+}
+
+/* 伪状态顺序：hover → pressed → disabled；同优先级下后写的规则覆盖先写的 */
+QPushButton:hover {
+    background-color:@primary-hover@;
+}
+
+QPushButton:pressed {
+    background-color: @primary-pressed@;
+}
+
+QPushButton:disabled {
+    background-color: @border@;
+}
+
+/* 
+    次级按钮：C++ 里 setProperty("type", "ghost")
+    属性选择器命中后覆盖默认主按钮样式，相当于给按钮分类 
+*/
+QPushButton[type="ghost"] {
+    background-color: @btn-secondary-bg@;
+    color: @btn-secondary-text@;
+}
+
+QPushButton[type="ghost"]:hover {
+    background-color: @row-hover@;
+}
+
+/* 危险按钮：删除/退出等 */
+QPushButton[type="danger"] {
+    background-color: @danger@;
+    color: @on-primary@;
+}
+
+QPushButton[type="danger"]:hover {
+    background-color: @danger-hover@;
+}
+
+/* gridline-color 是单元格间网格线颜色；selection-* 控制选中行/单元格配色 */
+QTableWidget {
+    gridline-color: @border@;
+    selection-background-color: @selection-bg@;
+    selection-color: @selection-text@;
+    font-size: @font-xs@;
+}
+
+/* 表头单元格用 ::section 子部件选择器；font-weight: bold 让表头更醒目 */
+QHeaderView::section {
+    background-color: @header-bg@;
+    color: @on-primary@;
+    padding: 6px;
+    border: 1px solid @primary-hover@;
+    font-weight: bold;
+}
+
+/* ── 列表 ── */
+QListWidget {
+    border: 1px solid @border@;
+    font-size: @font-sm@;
+    background-color: @panel-bg@;
+    outline: none;   /* 去掉点击时的虚线焦点框，外观更干净 */
+}
+
+/* 列表项做成卡片：圆角 + margin 间距；Qt 列表项默认贴在一起，需要手动拉开 */
+QListWidget::item {
+    background-color: @surface@;
+    border: 1px solid @border@;
+    border-radius: @radius-md@;
+    margin: 3px 6px;
+    padding: 8px 12px;
+}
+
+QListWidget::item:hover {
+    background-color: @row-hover@;
+    border-color: @text-muted@;
+}
+
+QListWidget::item:selected {
+    background-color: @selection-bg@;
+    color: @selection-text@;
+    border-color: @primary@;
+}
+
+/* ── 输入控件 ── */
+/* 逗号分隔多个选择器：三类输入控件共用同一套边框/圆角/字号 */
+QLineEdit,QComboBox,QSpinBox {
+    border: 1px solid @border@;
+    border-radius: @radius-md@;
+    padding: 4px 8px;
+    font-size: @font-sm@;
+    background-color: @surface@;
+}
+
+/* :focus 聚焦态：边框变主色，提示用户当前正在编辑哪个框 */
+QLineEdit:focus,QComboBox:focus,QSpinBox:focus {
+    border-color: @primary@;
+}
+
+/* 弹窗底色走 surface 令牌：深色模式下才不会黑底黑字 */
+QDialog {
+    background-color: @surface@;
+    border-radius: @radius-md@;
+}
+
+QTableView {
+    border-radius: 4px;
+}
+
+/* ── 既有面板（objectName 已存在，保留） ── */
+/* #对象名 选择器按 setObjectName("xxx") 匹配单个控件，不影响其他同类控件 */
+QFrame#studentPanel,QFrame#detailPanel{
+    background-color: @panel-bg@;
+    border: 1px solid @border@;
+    border-radius: @radius-md@;
+}
+
+QTextBrowser {
+    background-color: @panel-bg@;
+    border: none;
+    font-size: @font-sm@;
+    padding: 4px;
+}
+
+/* ── 滚动条 ── */
+/* 滚动条整条背景用页面底色；handle 是圆角滑块，min-height 保证内容少时也能抓住拖动 */
+QScrollBar:vertical {
+    background: @background@;
+    width: 10px;
+}
+
+QScrollBar::handle:vertical{
+    background: @scroll-handle@;
+    border-radius: 5px;
+    min-height: 20px;
+}
+
+QScrollBar::handle:vertical:hover {
+    background: @scroll-handle-hover@;
+}
+
+/* 
+=============================================
+样式类体系（阶段 3 起生效：C++ 设属性后激活）
+============================================= 
+*/
+
+/* 卡片容器：C++ 里 setProperty("card", true) —— 动态属性当 class 用 */
+QWidget[card="true"] {
+    background-color: @surface@;
+    border: 1px solid @border@;
+    border-radius: @radius-md@;
+}
+
+/* 页面标题（设置/用户管理/个人页共用）：QLabel[type="pageTitle"] */
+QLabel[type="pageTitle"] {
+    font-size: @font-xl@;
+    font-weight: bold;
+    color: @text-primary@;
+}
+
+/* 次级文字：QLabel[type="secondary"] */
+QLabel[type="secondary"] {
+    font-size: @font-md@;
+    color: @text-secondary@;
+}
+
+/* 首页大菜单按钮 */
+QPushButton[type="menu"] {
+    background-color: @primary@;
+    color: @on-primary@;
+    font-size: @font-lg@;
+    font-weight: bold;
+}
+
+QPushButton[type="menu"]:hover {
+    background-color: @primary-hover@;
+}
+
+/* 首页"退出系统"：同样是 16px 大字，但走灰底（次级操作） */
+QPushButton[type="menuGhost"] {
+    background-color: @btn-secondary-bg@;
+    color: @btn-secondary-text@;
+    font-size: @font-lg@;
+    font-weight: bold;
+}
+
+QPushButton[type="avatar"] {
+    background-color: @btn-secondary-bg@;
+    color: @btn-secondary-text@;
+    border-radius: 18px;
+    border: none;
+}
+
+QPushButton[type="avatar"]:hover {
+    background-color: @ghost-hover@;
+}
+
+QPushButton[type="avatar"]:disabled {
+    background-color: @background@;
+    color: @text-muted@;
+}
+
+/* 文本按钮（右下角设置入口） */
+QPushButton[type="link"] {
+    background-color: transparent;
+    color: @text-muted@;
+    border: none;
+}
+
+QPushButton[type="link"]:hover {
+    background-color: @btn-secondary-bg@;
+}
+
+QPushButton[type="link"]:disabled {
+    color: @border@;
+}
+
+/* 浅红危险按钮（个人页退出登录）：浅红底 + 深红字，比实心红更轻，适合页内次要危险操作 */
+QPushButton[type="dangerSoft"] {
+    background-color: @danger-soft-bg@;
+    color: @danger-soft-text@;
+}
+
+QPushButton[type="dangerSoft"]:hover {
+    background-color: @danger-soft-hover@;
+}
+
+/* ── 登录页 / 首页区块（阶段 3 迁移后激活） ── */
+/* 后代选择器 #loginLeft QLabel：背景色会级联给子控件，但文字颜色必须显式指定，否则深色底上默认黑字看不清 */
+#loginBrandTitle {
+    font-size: @font-brand-lg@;   /* 原来是 @font-brand@ */
+    font-weight: bold;
+}
+
+#loginLeft,#homeLeft {
+    background-color: @primary@;
+}
+
+#loginLeft QLabel,#homeLeft QLabel{
+    color: @on-primary@;
+}
+
+#loginBrandTitle {
+    font-size: @font-brand@;
+    font-weight: bold;
+}
+
+#loginBrandSub {
+    font-size: @font-md@;
+}
+
+#homeBrandTitle {
+    font-size: @font-brand@;
+    font-weight: bold;
+}
+
+#homeBrandSub {
+    font-size: @font-md@;
+}
+
+#loginRight {
+    background-color: @surface@;
+}
+
+#homeRight {
+    background-color: @background@;
+}
+
+#loginCard {
+    background-color: @surface@;
+    border-radius: @radius-lg@;
+    padding: 36px 32px
+}
+
+#loginFormTitle {
+    font-size: @font-xl@;
+    font-weight: bold; 
+    color: @text-primary@;
+}
+
+/* 容器后代选择器：只影响登录卡片内的输入框/按钮 */
+#loginCard QLineEdit {
+    padding: 10px 14px;
+    background-color: @background@;
+    margin-bottom: @space-sm@;
+}
+
+#loginCard QPushButton {
+    padding: 10px;
+    font-size: 15px;
+    margin-top: @space-sm@;
+}
+
+#homeMenuTitle { 
+    font-size: @font-xl@; 
+    font-weight: bold; 
+    color: @text-secondary@; 
+}
+
+#profileUsername {
+    font-size: 15px;
+    color: @text-secondary@;
+    padding: @space-sm@;
+    background-color: @background@;
+    border-radius: 4px;
+}
+
+#profileSep {
+    font-size: @font-md@;
+    font-weight: bold;
+    color: @text-muted@;
+    margin-top: @space-sm@;
+}
+
+/* 导入页提示条 */
+#importHelp {
+    background-color: @warning-bg@;
+    color: @warning-text@;
+    border-radius: 4px;
+}
+
+/* 工具提示（深色模式可读） */
+QToolTip {
+    background-color: @surface@;
+    color: @text-primary@;
+    border: 1px solid @border@;
+}
+
+/* ── 状态文字：C++ 里 setProperty("state", "ok"/"error") ── */
+QLabel[state="ok"] {
+    color: @success@;
+    font-size: @font-xs@;
+}
+
+QLabel[state="error"] {
+    color: @danger@;
+    font-size: @font-xs@;
+}
